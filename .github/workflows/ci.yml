@@ -51,7 +51,7 @@ jobs:
           dotnet publish src/RandCheck.Web -c Release -o artifacts/web
           dotnet publish src/RandCheck.Api -c Release -r linux-arm64 --self-contained false -o artifacts/api
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
