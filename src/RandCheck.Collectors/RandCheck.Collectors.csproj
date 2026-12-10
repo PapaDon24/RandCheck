@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\RandCheck.Core\RandCheck.Core.csproj" />
+  </ItemGroup>
+</Project>

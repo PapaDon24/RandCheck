@@ -1,0 +1,11 @@
+{
+  "name": "randcheck-tooling",
+  "private": true,
+  "description": "Pins the AWS CDK CLI used to deploy RandCheck. The app itself is .NET.",
+  "scripts": {
+    "cdk": "cdk"
+  },
+  "devDependencies": {
+    "aws-cdk": "2.1150.0"
+  }
+}

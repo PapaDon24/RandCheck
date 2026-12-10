@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RandCheck.Api/RandCheck.Api.csproj" />
+    <Project Path="src/RandCheck.Collectors/RandCheck.Collectors.csproj" />
+    <Project Path="src/RandCheck.Core/RandCheck.Core.csproj" />
+    <Project Path="src/RandCheck.Infra/RandCheck.Infra.csproj" />
+    <Project Path="src/RandCheck.Web/RandCheck.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RandCheck.Api.Tests/RandCheck.Api.Tests.csproj" />
+    <Project Path="tests/RandCheck.Core.Tests/RandCheck.Core.Tests.csproj" />
+  </Folder>
+</Solution>
