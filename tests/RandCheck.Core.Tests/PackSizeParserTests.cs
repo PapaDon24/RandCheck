@@ -13,6 +13,9 @@ public class PackSizeParserTests
     [InlineData("Sunfoil Sunflower Oil 2 Litres", 2000, SizeUnit.Millilitre)]
     [InlineData("Jungle Oats 1,5kg", 1500, SizeUnit.Gram)]
     [InlineData("Eggs Large 18's", 18, SizeUnit.Each)]
+    [InlineData("Oreo Golden Biscuit (36.8 g, Pack of 12)", 441.6, SizeUnit.Gram)]
+    [InlineData("Coca-Cola Original (500 ml, Pack of 6)", 3000, SizeUnit.Millilitre)]
+    [InlineData("Huggies Wipes (Pack of 3)", 3, SizeUnit.Each)]
     public void Parses_common_grocery_sizes(string title, decimal quantity, SizeUnit unit)
     {
         var size = PackSizeParser.Parse(title);

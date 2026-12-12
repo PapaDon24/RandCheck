@@ -13,22 +13,31 @@ public static partial class PackSizeParser
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SizePattern();
 
+    // "Pack of 12", as used by Makro: "(36.8 g, Pack of 12)".
+    [GeneratedRegex(@"\bpack\s+of\s+(?<count>\d+)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex PackOfPattern();
+
     /// <summary>Returns the pack size, or null when the title has none.</summary>
     public static PackSize? Parse(string title)
     {
         ArgumentNullException.ThrowIfNull(title);
 
+        var packOf = PackOfPattern().Match(title);
+        var packOfCount = packOf.Success
+            ? int.Parse(packOf.Groups["count"].Value, CultureInfo.InvariantCulture)
+            : 1;
+
         // Use the last match: sizes are usually at the end ("Coke 6 x 330ml", "Sugar 2.5kg").
         var matches = SizePattern().Matches(title);
         if (matches.Count == 0)
         {
-            return null;
+            return packOf.Success && packOfCount > 0 ? new PackSize(packOfCount, SizeUnit.Each) : null;
         }
 
         var match = matches[^1];
         var count = match.Groups["count"].Success
             ? int.Parse(match.Groups["count"].Value, CultureInfo.InvariantCulture)
-            : 1;
+            : packOfCount;
         var amount = decimal.Parse(
             match.Groups["amount"].Value.Replace(',', '.'),
             NumberStyles.Number,
