@@ -5,6 +5,12 @@
     <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="11.0.1" />
     <!-- API -->
     <PackageVersion Include="Amazon.Lambda.AspNetCoreServer.Hosting" Version="2.2.1" />
+    <!-- Collector function and storage -->
+    <PackageVersion Include="Amazon.Lambda.Core" Version="3.4.0" />
+    <PackageVersion Include="Amazon.Lambda.SQSEvents" Version="3.0.1" />
+    <PackageVersion Include="Amazon.Lambda.Serialization.SystemTextJson" Version="3.0.1" />
+    <PackageVersion Include="AWSSDK.DynamoDBv2" Version="4.1.0.7" />
+    <PackageVersion Include="AWSSDK.SQS" Version="4.1.0.6" />
     <!-- Collectors -->
     <PackageVersion Include="AngleSharp" Version="1.11.1" />
     <!-- Infrastructure -->

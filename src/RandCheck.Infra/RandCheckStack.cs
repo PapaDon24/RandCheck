@@ -20,6 +20,12 @@ public sealed class RandCheckStackProps : StackProps
 
     /// <summary>Folder holding the published API (dotnet publish output).</summary>
     public required string ApiDir { get; init; }
+
+    /// <summary>Folder holding the published collector Lambda (dotnet publish output).</summary>
+    public required string CollectorDir { get; init; }
+
+    /// <summary>Whether this environment runs the nightly price collection.</summary>
+    public required bool CollectNightly { get; init; }
 }
 
 /// <summary>
@@ -33,6 +39,21 @@ public sealed class RandCheckStack : Stack
     {
         ArgumentNullException.ThrowIfNull(props);
         var isProd = props.EnvName == "prod";
+
+        // ---- Nightly price collection ----
+        // Starts small: 3 grocery categories x 5 listing pages (about 600 products, under 2 hours at 10 s a page).
+        new PriceCollection(this, "Prices", new PriceCollectionProps
+        {
+            CollectorDir = props.CollectorDir,
+            IsProd = isProd,
+            CollectNightly = props.CollectNightly,
+            Seeds =
+            [
+                new CategorySeed("makro", "https://www.makro.co.za/grocery/staples/pr?sid=73z,bpe", 5),
+                new CategorySeed("makro", "https://www.makro.co.za/grocery/packaged-food/pr?sid=73z,u0u", 5),
+                new CategorySeed("makro", "https://www.makro.co.za/grocery/snacks-beverages/pr?sid=73z,ujs", 5),
+            ],
+        });
 
         // ---- API ----
         var apiFunction = new Amazon.CDK.AWS.Lambda.Function(this, "ApiFunction", new Amazon.CDK.AWS.Lambda.FunctionProps
