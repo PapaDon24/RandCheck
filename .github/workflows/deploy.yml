@@ -34,10 +34,11 @@ jobs:
       - name: Test before deploying
         run: dotnet test RandCheck.slnx --configuration Release
 
-      - name: Publish web and API
+      - name: Publish web, API and collector
         run: |
           dotnet publish src/RandCheck.Web -c Release -o artifacts/web
           dotnet publish src/RandCheck.Api -c Release -r linux-arm64 --self-contained false -o artifacts/api
+          dotnet publish src/RandCheck.CollectorFunction -c Release -r linux-arm64 --self-contained false -o artifacts/collector
 
       - uses: actions/setup-node@v7
         with:

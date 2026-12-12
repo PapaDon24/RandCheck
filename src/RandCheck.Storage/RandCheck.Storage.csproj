@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="AWSSDK.DynamoDBv2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\RandCheck.Core\RandCheck.Core.csproj" />
+  </ItemGroup>
+</Project>

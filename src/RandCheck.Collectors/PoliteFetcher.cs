@@ -26,7 +26,7 @@ public sealed class DisallowedByRobotsException(Uri url)
 /// Fetches pages politely: obeys each site's robots.txt, waits between requests to the same
 /// host, and identifies itself honestly. Never logs in and never retries around blocks.
 /// </summary>
-public sealed class PoliteFetcher(HttpClient http, FetcherOptions options, TimeProvider? clock = null) : IDisposable
+public sealed class PoliteFetcher(HttpClient http, FetcherOptions options, TimeProvider? clock = null) : IPageFetcher, IDisposable
 {
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
     private readonly Dictionary<string, RobotsTxt> _robots = new(StringComparer.OrdinalIgnoreCase);
