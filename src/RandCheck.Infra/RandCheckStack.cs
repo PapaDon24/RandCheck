@@ -42,7 +42,7 @@ public sealed class RandCheckStack : Stack
 
         // ---- Nightly price collection ----
         // Starts small: 3 grocery categories x 5 listing pages (about 600 products, under 2 hours at 10 s a page).
-        new PriceCollection(this, "Prices", new PriceCollectionProps
+        var prices = new PriceCollection(this, "Prices", new PriceCollectionProps
         {
             CollectorDir = props.CollectorDir,
             IsProd = isProd,
@@ -64,12 +64,15 @@ public sealed class RandCheckStack : Stack
             MemorySize = 512,
             Timeout = Duration.Seconds(10),
             Architecture = Architecture.ARM_64,
+            Environment = new Dictionary<string, string> { ["TABLE_NAME"] = prices.Table.TableName },
             LogGroup = new LogGroup(this, "ApiLogs", new LogGroupProps
             {
                 Retention = RetentionDays.ONE_WEEK,
                 RemovalPolicy = RemovalPolicy.DESTROY,
             }),
         });
+
+        prices.Table.GrantReadData(apiFunction);
 
         var httpApi = new HttpApi(this, "HttpApi", new HttpApiProps
         {
@@ -110,7 +113,12 @@ public sealed class RandCheckStack : Stack
 
         new BucketDeployment(this, "DeploySite", new BucketDeploymentProps
         {
-            Sources = [Source.Asset(props.WebDir)],
+            // config.json tells the website where the API is; it is written here because the URL is only known at deploy time.
+            Sources =
+            [
+                Source.Asset(props.WebDir),
+                Source.JsonData("config.json", new Dictionary<string, object> { ["apiBaseUrl"] = httpApi.Url ?? string.Empty }),
+            ],
             DestinationBucket = siteBucket,
             Distribution = distribution,
             DistributionPaths = ["/*"],
