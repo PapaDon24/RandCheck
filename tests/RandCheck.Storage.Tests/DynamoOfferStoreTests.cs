@@ -51,3 +51,31 @@ public class DynamoOfferStoreTests
         Assert.Equal("PRICE#2026-12-12", DynamoOfferStore.ToItems(lateNight)[1]["sk"].S);
     }
 }
+
+public class DynamoOfferCatalogTests
+{
+    [Fact]
+    public void Reads_back_what_the_store_writes()
+    {
+        var offer = new Offer(
+            "makro:EDOHFZTSVH6ZAZSS", "makro", "EDOHFZTSVH6ZAZSS", null, "B Well Pure Canola Oil (2 L)", "B Well", "Edible Oils",
+            new PackSize(2000m, SizeUnit.Millilitre),
+            new Uri("https://www.makro.co.za/b-well-pure-canola-oil/p/itm60ccd5ad5fe1f?pid=EDOHFZTSVH6ZAZSS"),
+            67.95m, true, new DateTimeOffset(2026, 12, 12, 0, 15, 0, TimeSpan.Zero));
+
+        var latest = DynamoOfferStore.ToItems(offer)[0];
+
+        Assert.Equal(offer, DynamoOfferCatalog.FromItem(latest));
+    }
+
+    [Fact]
+    public void Skips_items_that_are_not_offers()
+    {
+        var item = new Dictionary<string, Amazon.DynamoDBv2.Model.AttributeValue>
+        {
+            ["pk"] = new() { S = "SOMETHING#else" },
+        };
+
+        Assert.Null(DynamoOfferCatalog.FromItem(item));
+    }
+}

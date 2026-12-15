@@ -1,9 +1,122 @@
 @page "/"
+@using System.Globalization
+@using RandCheck.Web.Services
+@inject ApiClient Api
+@inject NavigationManager Navigation
 
-<PageTitle>RandCheck</PageTitle>
+<PageTitle>@(string.IsNullOrWhiteSpace(Q) ? "RandCheck" : $"{Q} · RandCheck")</PageTitle>
 
-<h1>RandCheck</h1>
+<h1 class="h3 mb-3">Compare grocery prices</h1>
 
-<p>Compare grocery prices across South African online stores in one place.</p>
+<form class="d-flex gap-2 mb-4" role="search" @onsubmit="SubmitAsync">
+    <label for="search-box" class="visually-hidden">Search for a product</label>
+    <input id="search-box" class="form-control form-control-lg" type="search" placeholder="Try: canola oil, rooibos, maize meal"
+           @bind="_input" autocomplete="off" />
+    <button class="btn btn-primary btn-lg" type="submit">Search</button>
+</form>
 
-<p><em>Coming soon: search for a product and see every store's price, cheapest first.</em></p>
+@if (_loading)
+{
+    <p class="text-secondary">Searching…</p>
+}
+else if (_error is not null)
+{
+    <div class="alert alert-warning">@_error</div>
+}
+else if (_response is { } response)
+{
+    @if (response.Count == 0)
+    {
+        <p>No products found for “@response.Query”. Try a shorter or different word.</p>
+    }
+    else
+    {
+        <p class="text-secondary">@response.Count @(response.Count == 1 ? "result" : "results") for “@response.Query”, cheapest first.</p>
+
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Product</th>
+                        <th scope="col">Store</th>
+                        <th scope="col" class="text-end">Price</th>
+                        <th scope="col" class="text-end">Unit price</th>
+                        <th scope="col">Checked</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in response.Results)
+                    {
+                        <tr class="@(r.InStock ? null : "text-secondary")">
+                            <td>
+                                <a href="@r.Url" target="_blank" rel="noopener">@r.Title</a>
+                                @if (!r.InStock)
+                                {
+                                    <span class="badge text-bg-secondary ms-1">Out of stock</span>
+                                }
+                            </td>
+                            <td>@StoreName(r.Store)</td>
+                            <td class="text-end fw-semibold">@Rand(r.PriceZar)</td>
+                            <td class="text-end">@(r.UnitPriceZar is { } u ? $"{Rand(u)} {r.UnitPriceLabel}" : "–")</td>
+                            <td class="text-nowrap">@r.CheckedAt.ToLocalTime().ToString("d MMM", CultureInfo.InvariantCulture)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="small text-secondary">Prices are collected once a night. The store's own price at checkout is final.</p>
+    }
+}
+else
+{
+    <p>Search once and see each store's price side by side, cheapest first. Makro is live; more stores are coming.</p>
+}
+
+@code {
+    [SupplyParameterFromQuery]
+    public string? Q { get; set; }
+
+    private string? _input;
+    private SearchResponse? _response;
+    private string? _error;
+    private bool _loading;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _input = Q;
+        _response = null;
+        _error = null;
+        if (string.IsNullOrWhiteSpace(Q))
+        {
+            return;
+        }
+
+        _loading = true;
+        try
+        {
+            _response = await Api.SearchAsync(Q);
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Prices could not be loaded right now. Please try again in a moment.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private Task SubmitAsync()
+    {
+        Navigation.NavigateTo(Navigation.GetUriWithQueryParameter("q", _input?.Trim()));
+        return Task.CompletedTask;
+    }
+
+    private static string Rand(decimal amount) => "R" + amount.ToString("N2", CultureInfo.InvariantCulture);
+
+    private static string StoreName(string store) => store switch
+    {
+        "makro" => "Makro",
+        _ => store,
+    };
+}

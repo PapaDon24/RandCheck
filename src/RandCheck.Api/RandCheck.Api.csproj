@@ -7,5 +7,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\RandCheck.Core\RandCheck.Core.csproj" />
+    <ProjectReference Include="..\RandCheck.Storage\RandCheck.Storage.csproj" />
   </ItemGroup>
 </Project>

@@ -50,6 +50,18 @@ public sealed class PriceCollection : Construct
             RemovalPolicy = props.IsProd ? RemovalPolicy.RETAIN : RemovalPolicy.DESTROY,
         });
 
+        // Sparse index: only LATEST items carry storeId, so the API can read every current offer
+        // without touching the growing price history. Table 5/5 + index 5/5 = 10/10 of the free 25/25.
+        Table.AddGlobalSecondaryIndex(new GlobalSecondaryIndexProps
+        {
+            IndexName = "byStore",
+            PartitionKey = new Amazon.CDK.AWS.DynamoDB.Attribute { Name = "storeId", Type = AttributeType.STRING },
+            SortKey = new Amazon.CDK.AWS.DynamoDB.Attribute { Name = "storeProductId", Type = AttributeType.STRING },
+            ProjectionType = ProjectionType.ALL,
+            ReadCapacity = 5,
+            WriteCapacity = 5,
+        });
+
         var deadLetters = new Queue(this, "CollectDeadLetters", new QueueProps
         {
             Fifo = true,
