@@ -31,6 +31,68 @@ else if (_response is { } response)
     }
     else
     {
+        @if (_compare is { Count: > 0, Stores.Count: > 1 } compare)
+        {
+            <section class="mb-5" aria-labelledby="compare-heading">
+                <h2 id="compare-heading" class="h5">@string.Join(" vs ", compare.Stores.Select(StoreName))</h2>
+                <p class="text-secondary small">The same product at each store. The cheaper price is marked.</p>
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Product</th>
+                                @foreach (var store in compare.Stores)
+                                {
+                                    <th scope="col">@StoreName(store)</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in compare.Products)
+                            {
+                                <tr>
+                                    <td>
+                                        @p.Title
+                                        @if (p.MatchedBy == "Name")
+                                        {
+                                            <span class="badge text-bg-light ms-1" title="Matched by brand, size and name, not by barcode">Matched by name</span>
+                                        }
+                                    </td>
+                                    @foreach (var store in compare.Stores)
+                                    {
+                                        <td>
+                                            @if (p.Offers.TryGetValue(store, out var o) && o is not null)
+                                            {
+                                                <a href="@o.Url" target="_blank" rel="noopener" class="fw-semibold">@Rand(o.PriceZar)</a>
+                                                @if (p.CheapestStore == store)
+                                                {
+                                                    <span class="badge text-bg-success ms-1">Cheaper</span>
+                                                }
+                                                @if (!o.InStock)
+                                                {
+                                                    <span class="badge text-bg-secondary ms-1">Out of stock</span>
+                                                }
+                                                @if (o.UnitPriceZar is { } u)
+                                                {
+                                                    <div class="small text-secondary">@Rand(u) @o.UnitPriceLabel</div>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <span class="text-secondary small">@MissingMessage(store, p)</span>
+                                            }
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <p class="small text-secondary">“Not at a store” means we didn't find it in the categories we check there.</p>
+            </section>
+        }
+
+        <h2 class="h5">All results</h2>
         <p class="text-secondary">@response.Count @(response.Count == 1 ? "result" : "results") for “@response.Query”, cheapest first.</p>
 
         <div class="table-responsive">
@@ -69,7 +131,7 @@ else if (_response is { } response)
 }
 else
 {
-    <p>Search once and see each store's price side by side, cheapest first. Makro is live; more stores are coming.</p>
+    <p>Search once and see each store's price side by side, cheapest first. Makro and Game are live; more stores are coming.</p>
 }
 
 @code {
@@ -78,6 +140,7 @@ else
 
     private string? _input;
     private SearchResponse? _response;
+    private CompareResponse? _compare;
     private string? _error;
     private bool _loading;
 
@@ -85,6 +148,7 @@ else
     {
         _input = Q;
         _response = null;
+        _compare = null;
         _error = null;
         if (string.IsNullOrWhiteSpace(Q))
         {
@@ -94,7 +158,10 @@ else
         _loading = true;
         try
         {
-            _response = await Api.SearchAsync(Q);
+            var search = Api.SearchAsync(Q);
+            var compare = Api.CompareAsync(Q);
+            _response = await search;
+            _compare = await compare;
         }
         catch (HttpRequestException)
         {
@@ -117,6 +184,16 @@ else
     private static string StoreName(string store) => store switch
     {
         "makro" => "Makro",
+        "game" => "Game",
         _ => store,
     };
+
+    // The message asked for when a product is at one store only.
+    private static string MissingMessage(string store, ComparedProduct product)
+    {
+        var others = product.Offers.Where(o => o.Value is not null).Select(o => StoreName(o.Key)).ToList();
+        return others.Count == 0
+            ? $"Not at {StoreName(store)}"
+            : $"This item doesn't exist at {StoreName(store)}, only at {string.Join(" and ", others)}.";
+    }
 }

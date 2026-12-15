@@ -4,17 +4,19 @@
 using System.Globalization;
 using System.Text.Json;
 using RandCheck.Collectors;
+using RandCheck.Collectors.Stores.Game;
 using RandCheck.Collectors.Stores.Makro;
 
 if (args.Length < 2)
 {
-    Console.Error.WriteLine("Usage: <store> <category-url> [max-products]   stores: makro");
+    Console.Error.WriteLine("Usage: <store> <category-url> [max-products]   stores: makro, game");
     return 1;
 }
 
 var adapter = args[0] switch
 {
     "makro" => (IStoreAdapter)new MakroAdapter(),
+    "game" => new GameAdapter(),
     _ => throw new ArgumentException($"Unknown store '{args[0]}'."),
 };
 var max = args.Length > 2 ? int.Parse(args[2], CultureInfo.InvariantCulture) : 5;
@@ -24,12 +26,14 @@ using var fetcher = new PoliteFetcher(http, new FetcherOptions());
 var json = new JsonSerializerOptions { WriteIndented = true };
 
 var listingUrl = new Uri(args[1]);
-var listing = adapter.ParseListing(listingUrl, await fetcher.GetStringAsync(listingUrl).ConfigureAwait(false));
+var listingJob = new CollectJob(args[0], listingUrl, CollectJobKind.Listing);
+var listing = adapter.ParseListing(listingUrl, await fetcher.FetchAsync(adapter.RequestFor(listingJob)).ConfigureAwait(false));
 Console.Error.WriteLine($"Found {listing.ProductUrls.Count} products; next page: {listing.NextPage?.ToString() ?? "none"}");
 
 foreach (var url in listing.ProductUrls.Take(max))
 {
-    var offer = adapter.ParseProduct(url, await fetcher.GetStringAsync(url).ConfigureAwait(false), DateTimeOffset.UtcNow);
+    var page = await fetcher.FetchAsync(adapter.RequestFor(new CollectJob(args[0], url, CollectJobKind.Product))).ConfigureAwait(false);
+    var offer = adapter.ParseProduct(url, page, DateTimeOffset.UtcNow);
     Console.WriteLine(offer is null ? $"No price found: {url}" : JsonSerializer.Serialize(offer, json));
 }
 

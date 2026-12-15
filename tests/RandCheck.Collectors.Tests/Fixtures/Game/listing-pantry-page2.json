@@ -1,0 +1,114 @@
+{
+ "pagination": {
+  "pageSize": 20,
+  "currentPage": 1,
+  "sort": "relevance",
+  "totalPages": 31,
+  "totalResults": 613
+ },
+ "categoryCode": "G2064",
+ "products": [
+  {
+   "code": "000000850014101004",
+   "name": "ROYCO WET PASTA SAUCE 400G TOMATO",
+   "url": "/Groceries-Beverages/Pantry/Sauces-Dressings/p/000000850014101004",
+   "stock": {
+    "stockLevelStatus": "inStock",
+    "stockLevel": 11,
+    "isValueRounded": false
+   },
+   "price": {
+    "currencyIso": "ZAR",
+    "value": 41.99,
+    "priceType": "BUY",
+    "formattedValue": "R41.99"
+   },
+   "baseProduct": "000000000850014101-SAUCES_NON_PERISHABLE_GROCE_TOMATO",
+   "potentialPromotions": [],
+   "volumePricesFlag": false,
+   "priceRange": {},
+   "isProductAddedToWishlist": false,
+   "isProductNotified": false,
+   "isStoreOnly": false,
+   "isReturnable": false,
+   "categoryL1": "Groceries-Beverages",
+   "categoryL2": "Pantry",
+   "categoryL3": "Sauces-Dressings",
+   "brand": "ROYCO",
+   "giveAway": false,
+   "unitCode": "EA",
+   "variantValue": "Tomato",
+   "tradingType": "00",
+   "licenseFeeProduct": false,
+   "preOrder": false
+  },
+  {
+   "code": "000000850014101003",
+   "name": "ROYCO WET PASTA SAUCE 400G MUSHROOM",
+   "url": "/Groceries-Beverages/Pantry/Sauces-Dressings/p/000000850014101003",
+   "stock": {
+    "stockLevelStatus": "inStock",
+    "stockLevel": 13,
+    "isValueRounded": false
+   },
+   "price": {
+    "currencyIso": "ZAR",
+    "value": 41.99,
+    "priceType": "BUY",
+    "formattedValue": "R41.99"
+   },
+   "baseProduct": "000000000850014101-SAUCES_NON_PERISHABLE_GROCE_MUSHROOM",
+   "potentialPromotions": [],
+   "volumePricesFlag": false,
+   "priceRange": {},
+   "isProductAddedToWishlist": false,
+   "isProductNotified": false,
+   "isStoreOnly": false,
+   "isReturnable": false,
+   "categoryL1": "Groceries-Beverages",
+   "categoryL2": "Pantry",
+   "categoryL3": "Sauces-Dressings",
+   "brand": "ROYCO",
+   "giveAway": false,
+   "unitCode": "EA",
+   "variantValue": "Mushroom",
+   "tradingType": "00",
+   "licenseFeeProduct": false,
+   "preOrder": false
+  },
+  {
+   "code": "000000850014101002",
+   "name": "ROYCO WET PASTA SAUCE 400G BOLOGNAISE",
+   "url": "/Groceries-Beverages/Pantry/Sauces-Dressings/p/000000850014101002",
+   "stock": {
+    "stockLevelStatus": "inStock",
+    "stockLevel": 6,
+    "isValueRounded": false
+   },
+   "price": {
+    "currencyIso": "ZAR",
+    "value": 41.99,
+    "priceType": "BUY",
+    "formattedValue": "R41.99"
+   },
+   "baseProduct": "000000000850014101-SAUCES_NON_PERISHABLE_GROCE_BOLOGNAISE",
+   "potentialPromotions": [],
+   "volumePricesFlag": false,
+   "priceRange": {},
+   "isProductAddedToWishlist": false,
+   "isProductNotified": false,
+   "isStoreOnly": false,
+   "isReturnable": false,
+   "categoryL1": "Groceries-Beverages",
+   "categoryL2": "Pantry",
+   "categoryL3": "Sauces-Dressings",
+   "brand": "ROYCO",
+   "giveAway": false,
+   "unitCode": "EA",
+   "variantValue": "Bolognaise",
+   "tradingType": "00",
+   "licenseFeeProduct": false,
+   "preOrder": false
+  }
+ ]
+}

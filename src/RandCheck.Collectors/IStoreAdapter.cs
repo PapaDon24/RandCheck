@@ -4,13 +4,23 @@ namespace RandCheck.Collectors;
 
 /// <summary>
 /// Turns one store's public pages into <see cref="Offer"/> records.
-/// Each store gets its own adapter. Adapters only parse HTML; fetching is done by
+/// Each store gets its own adapter. Adapters only parse pages (HTML or JSON); fetching is done by
 /// <see cref="PoliteFetcher"/>, which obeys robots.txt and waits between requests.
 /// </summary>
 public interface IStoreAdapter
 {
     /// <summary>Short id used in storage and URLs, for example "makro".</summary>
     string StoreId { get; }
+
+    /// <summary>
+    /// The request to send for a job. Most stores serve the page itself; a store with a JSON API
+    /// maps its public page address to the API call here, so stored links stay human-readable.
+    /// </summary>
+    PageRequest RequestFor(CollectJob job)
+    {
+        ArgumentNullException.ThrowIfNull(job);
+        return new PageRequest(job.Url);
+    }
 
     /// <summary>Reads product links and the next page link from a category listing page.</summary>
     ListingPage ParseListing(Uri pageUrl, string html);

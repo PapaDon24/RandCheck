@@ -84,4 +84,14 @@ public class MakroAdapterTests
         Assert.Null(page.NextPage);
         Assert.Empty(page.ProductUrls);
     }
+
+    [Fact]
+    public void Reads_the_barcode_when_the_page_has_one()
+    {
+        var url = new Uri("https://www.makro.co.za/b-well-pure-canola-oil/p/itm60ccd5ad5fe1f?pid=EDOHFZTSVH6ZAZSS");
+
+        var offer = _adapter.ParseProduct(url, Fixture.Read("Makro/product-canola-oil.html"), CheckedAt);
+
+        Assert.Equal("ean:6009644140060", offer!.ProductId);
+    }
 }

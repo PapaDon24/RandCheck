@@ -16,6 +16,8 @@ public class PackSizeParserTests
     [InlineData("Oreo Golden Biscuit (36.8 g, Pack of 12)", 441.6, SizeUnit.Gram)]
     [InlineData("Coca-Cola Original (500 ml, Pack of 6)", 3000, SizeUnit.Millilitre)]
     [InlineData("Huggies Wipes (Pack of 3)", 3, SizeUnit.Each)]
+    [InlineData("MAGGI 2MIN NOODLE 68G 12PK Durban Curry", 816, SizeUnit.Gram)]
+    [InlineData("TOP CLASS SOYA MINCE 400G MUTTON 400, G", 400, SizeUnit.Gram)]
     public void Parses_common_grocery_sizes(string title, decimal quantity, SizeUnit unit)
     {
         var size = PackSizeParser.Parse(title);

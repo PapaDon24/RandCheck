@@ -2,7 +2,7 @@
 
 RandCheck compares grocery prices across South African online stores, so shoppers don't have to check each store by hand. It's free to use and has no login.
 
-> Status: phase 1. Makro grocery prices are collected nightly and can be searched on the site.
+> Status: phase 1. Makro and Game grocery prices are collected nightly and can be searched and compared side by side on the site.
 > The plan, stack and backlog are in the RandCheck MVP plan doc.
 
 ## Stack
