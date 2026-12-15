@@ -1,4 +1,6 @@
 using Amazon.DynamoDBv2;
+using Amazon.Runtime;
+using Microsoft.AspNetCore.Diagnostics;
 using RandCheck.Api;
 using RandCheck.Core.Models;
 using RandCheck.Core.Normalisation;
@@ -22,6 +24,22 @@ builder.Services.AddSingleton<IOfferCatalog>(services =>
 });
 
 var app = builder.Build();
+
+// Unhandled errors are logged (CloudWatch in AWS) and answered with a short code, never a stack
+// trace: the AWS error code (e.g. AccessDeniedException) or the exception type name.
+app.UseExceptionHandler(errors => errors.Run(async context =>
+{
+    var error = context.Features.Get<IExceptionHandlerFeature>()?.Error;
+    var code = error switch
+    {
+        AmazonServiceException aws when !string.IsNullOrEmpty(aws.ErrorCode) => aws.ErrorCode,
+        null => "Unknown",
+        _ => error.GetType().Name,
+    };
+    ApiLog.RequestFailed(app.Logger, error, context.Request.Path, code);
+    context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+    await context.Response.WriteAsJsonAsync(new { error = code }).ConfigureAwait(false);
+}));
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 
@@ -72,6 +90,12 @@ static object ToResult(Offer o) => new
     url = o.Url,
     checkedAt = o.CheckedAt,
 };
+
+internal static partial class ApiLog
+{
+    [LoggerMessage(Level = LogLevel.Error, Message = "Request {Path} failed with {Code}")]
+    public static partial void RequestFailed(ILogger logger, Exception? error, string path, string code);
+}
 
 /// <summary>Exposed so integration tests can start the API in memory.</summary>
 public partial class Program;
