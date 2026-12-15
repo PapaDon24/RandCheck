@@ -34,9 +34,14 @@ public sealed class PoliteFetcher(HttpClient http, FetcherOptions options, TimeP
     private readonly SemaphoreSlim _lock = new(1, 1);
 
     /// <summary>Fetches the page as text, or throws <see cref="DisallowedByRobotsException"/>.</summary>
-    public async Task<string> GetStringAsync(Uri url, CancellationToken cancellationToken = default)
+    public Task<string> GetStringAsync(Uri url, CancellationToken cancellationToken = default) =>
+        FetchAsync(new PageRequest(url), cancellationToken);
+
+    /// <summary>Fetches the request as text, or throws <see cref="DisallowedByRobotsException"/>.</summary>
+    public async Task<string> FetchAsync(PageRequest request, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(url);
+        ArgumentNullException.ThrowIfNull(request);
+        var url = request.Url;
 
         await _lock.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
@@ -50,7 +55,7 @@ public sealed class PoliteFetcher(HttpClient http, FetcherOptions options, TimeP
             var delay = robots.CrawlDelay is { } crawl && crawl > options.MinDelay ? crawl : options.MinDelay;
             await WaitForTurnAsync(url.Host, delay, cancellationToken).ConfigureAwait(false);
 
-            using var response = await SendAsync(url, cancellationToken).ConfigureAwait(false);
+            using var response = await SendAsync(url, cancellationToken, request.JsonBody).ConfigureAwait(false);
             response.EnsureSuccessStatusCode();
             return await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         }
@@ -99,11 +104,16 @@ public sealed class PoliteFetcher(HttpClient http, FetcherOptions options, TimeP
         _lastRequest[host] = _clock.GetUtcNow();
     }
 
-    private async Task<HttpResponseMessage> SendAsync(Uri url, CancellationToken cancellationToken)
+    private async Task<HttpResponseMessage> SendAsync(Uri url, CancellationToken cancellationToken, string? jsonBody = null)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        using var request = new HttpRequestMessage(jsonBody is null ? HttpMethod.Get : HttpMethod.Post, url);
         request.Headers.UserAgent.ParseAdd(options.UserAgent);
-        request.Headers.Accept.ParseAdd("text/html,application/xhtml+xml");
+        request.Headers.Accept.ParseAdd("text/html,application/xhtml+xml,application/json");
+        if (jsonBody is not null)
+        {
+            request.Content = new StringContent(jsonBody, System.Text.Encoding.UTF8, "application/json");
+        }
+
         return await http.SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 

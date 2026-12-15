@@ -2,6 +2,7 @@ using Amazon.DynamoDBv2;
 using Amazon.Runtime;
 using Microsoft.AspNetCore.Diagnostics;
 using RandCheck.Api;
+using RandCheck.Core.Matching;
 using RandCheck.Core.Models;
 using RandCheck.Core.Normalisation;
 using RandCheck.Core.Search;
@@ -49,6 +50,33 @@ app.MapGet("/api/search", async (string? q, int? limit, IOfferCatalog catalog, C
     var offers = await catalog.GetLatestAsync(cancellationToken).ConfigureAwait(false);
     var results = OfferSearch.Search(offers, q, Math.Clamp(limit ?? 20, 1, 50));
     return Results.Ok(new { query = q ?? string.Empty, count = results.Count, results = results.Select(ToResult) });
+});
+
+// Same product at each store, side by side: /api/compare?q=pasta sauce&limit=20
+app.MapGet("/api/compare", async (string? q, int? limit, IOfferCatalog catalog, CancellationToken cancellationToken) =>
+{
+    var offers = await catalog.GetLatestAsync(cancellationToken).ConfigureAwait(false);
+    var hits = OfferSearch.Search(offers, q, 200);
+
+    // A match by barcode may have a different name at the other store, so bring those offers in too.
+    var barcodes = hits.Select(o => o.ProductId).OfType<string>().ToHashSet(StringComparer.Ordinal);
+    var candidates = hits.Concat(offers.Where(o => o.ProductId is { } id && barcodes.Contains(id)));
+
+    var matches = ProductMatcher.Match(candidates).Take(Math.Clamp(limit ?? 20, 1, 50)).ToList();
+    var stores = offers.Select(o => o.StoreId).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.Ordinal).ToList();
+    return Results.Ok(new
+    {
+        query = q ?? string.Empty,
+        stores,
+        count = matches.Count,
+        products = matches.Select(m => new
+        {
+            title = m.Offers.Values.First().Title,
+            matchedBy = m.MatchedBy.ToString(),
+            cheapestStore = m.CheapestStore,
+            offers = stores.ToDictionary(s => s, s => m.Offers.TryGetValue(s, out var o) ? ToResult(o) : null),
+        }),
+    });
 });
 
 // How much has been collected, per store, and when it was last checked.

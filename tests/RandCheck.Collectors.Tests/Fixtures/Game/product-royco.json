@@ -1,0 +1,53 @@
+{
+ "availableForPickup": true,
+ "purchasable": true,
+ "isProductAddedToWishlist": false,
+ "code": "000000850014101004",
+ "numberOfReviews": 0,
+ "isBazaarVoiceRestricted": false,
+ "giveAway": false,
+ "ean": "6009682957170",
+ "tradingType": "00",
+ "price": {
+  "currencyIso": "ZAR",
+  "value": 41.99,
+  "priceType": "BUY",
+  "formattedValue": "R41.99"
+ },
+ "unitCode": "EA",
+ "preOrder": false,
+ "categories": [
+  {
+   "code": "SAUCES_NON_PERISHABLE_GROCE_TOMATO",
+   "name": "Tomato",
+   "url": "/SAUCES-NON-PERISHABLE-GROCE/Tomato/l/c/SAUCES_NON_PERISHABLE_GROCE_TOMATO"
+  }
+ ],
+ "stock": {
+  "stockLevel": 11,
+  "isValueRounded": false
+ },
+ "brand": "ROYCO",
+ "isProductNotified": false,
+ "categoryL3": "Sauces-Dressings",
+ "categoryL2": "Pantry",
+ "categoryL1": "Groceries-Beverages",
+ "baseProduct": "000000000850014101",
+ "url": "/Groceries-Beverages/Pantry/Sauces-Dressings/p/000000850014101004",
+ "isReturnable": false,
+ "licenseFeeProduct": false,
+ "isStoreOnly": false,
+ "name": "ROYCO WET PASTA SAUCE 400G TOMATO",
+ "priceRange": {
+  "maxPrice": {
+   "currencyIso": "ZAR",
+   "value": 41.99
+  },
+  "minPrice": {
+   "currencyIso": "ZAR",
+   "value": 41.99
+  }
+ },
+ "multidimensional": true,
+ "configurable": false
+}

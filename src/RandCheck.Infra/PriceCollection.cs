@@ -109,27 +109,39 @@ public sealed class PriceCollection : Construct
 
         if (props.CollectNightly)
         {
-            var nightly = new Rule(this, "Nightly", new RuleProps
-            {
-                // 00:00 UTC = 02:00 in South Africa.
-                Schedule = Schedule.Cron(new CronOptions { Minute = "0", Hour = "0" }),
-                Description = "Queues the starting category pages for the nightly price collection.",
-            });
+            // An EventBridge rule takes at most 5 targets, so each store gets its own rule(s).
+            // The first keeps the original id so the existing rule is not replaced.
+            var chunks = props.Seeds
+                .GroupBy(seed => seed.Store)
+                .SelectMany(store => store.Chunk(5).Select((seeds, i) => (Store: store.Key, Index: i, Seeds: seeds)))
+                .ToList();
 
-            foreach (var seed in props.Seeds)
+            for (var c = 0; c < chunks.Count; c++)
             {
-                nightly.AddTarget(new SqsQueue(queue, new SqsQueueProps
+                var (store, index, seeds) = chunks[c];
+                var ruleId = c == 0 ? "Nightly" : $"Nightly-{store}-{index + 1}";
+                var nightly = new Rule(this, ruleId, new RuleProps
                 {
-                    MessageGroupId = seed.Store,
-                    Message = RuleTargetInput.FromObject(new Dictionary<string, object>
+                    // 00:00 UTC = 02:00 in South Africa.
+                    Schedule = Schedule.Cron(new CronOptions { Minute = "0", Hour = "0" }),
+                    Description = $"Queues {store}'s starting category pages for the nightly price collection.",
+                });
+
+                foreach (var seed in seeds)
+                {
+                    nightly.AddTarget(new SqsQueue(queue, new SqsQueueProps
                     {
-                        ["store"] = seed.Store,
-                        ["url"] = seed.Url,
-                        ["kind"] = "Listing",
-                        ["page"] = 1,
-                        ["maxPages"] = seed.MaxPages,
-                    }),
-                }));
+                        MessageGroupId = seed.Store,
+                        Message = RuleTargetInput.FromObject(new Dictionary<string, object>
+                        {
+                            ["store"] = seed.Store,
+                            ["url"] = seed.Url,
+                            ["kind"] = "Listing",
+                            ["page"] = 1,
+                            ["maxPages"] = seed.MaxPages,
+                        }),
+                    }));
+                }
             }
         }
 

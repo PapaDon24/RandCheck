@@ -9,7 +9,7 @@ public class CollectorWorkerTests
 {
     private sealed class FakeFetcher(Func<Uri, string> respond) : IPageFetcher
     {
-        public Task<string> GetStringAsync(Uri url, CancellationToken cancellationToken = default) => Task.FromResult(respond(url));
+        public Task<string> FetchAsync(PageRequest request, CancellationToken cancellationToken = default) => Task.FromResult(respond(request.Url));
     }
 
     private sealed class MemoryStore : IOfferStore
@@ -84,5 +84,29 @@ public class CollectorWorkerTests
         var job = JsonSerializer.Deserialize<CollectJob>(json, WebJson);
 
         Assert.Equal(new CollectJob("makro", new Uri("https://www.makro.co.za/grocery/staples/pr?sid=73z,bpe"), CollectJobKind.Listing, 1, 5), job);
+    }
+
+    [Fact]
+    public async Task Sends_the_request_the_adapter_asks_for()
+    {
+        PageRequest? sent = null;
+        var fetcher = new RecordingFetcher(r => sent = r, Fixture.Read("Game/listing-pantry-page2.json"));
+        var worker = new CollectorWorker(fetcher, new MemoryStore(), [new Stores.Game.GameAdapter()]);
+        var pantry = new Uri("https://www.game.co.za/Groceries-Beverages/Pantry/l/c/G2064");
+
+        var result = await worker.RunAsync(new CollectJob("game", pantry, CollectJobKind.Listing));
+
+        Assert.NotNull(sent?.JsonBody);
+        Assert.Contains("/category/G2064/search", sent!.Url.ToString(), StringComparison.Ordinal);
+        Assert.Equal(3, result.FollowUps.Count(j => j.Kind == CollectJobKind.Product));
+    }
+
+    private sealed class RecordingFetcher(Action<PageRequest> record, string body) : IPageFetcher
+    {
+        public Task<string> FetchAsync(PageRequest request, CancellationToken cancellationToken = default)
+        {
+            record(request);
+            return Task.FromResult(body);
+        }
     }
 }

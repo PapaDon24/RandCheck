@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using RandCheck.Core.Matching;
 using RandCheck.Core.Models;
 using RandCheck.Core.Normalisation;
 
@@ -14,6 +15,9 @@ namespace RandCheck.Collectors.Stores.Makro;
 /// </summary>
 public sealed partial class MakroAdapter : IStoreAdapter
 {
+    // schema.org barcode properties, most common first.
+    private static readonly string[] BarcodeKeys = ["gtin13", "gtin", "gtin12", "gtin8", "gtin14"];
+
     public string StoreId => "makro";
 
     [GeneratedRegex(@"Page\s+(?<current>\d+)\s+of\s+(?<total>\d+)", RegexOptions.CultureInvariant)]
@@ -105,7 +109,9 @@ public sealed partial class MakroAdapter : IStoreAdapter
             Id: $"{StoreId}:{storeProductId}",
             StoreId: StoreId,
             StoreProductId: storeProductId,
-            ProductId: null,
+            ProductId: BarcodeKeys
+                .Select(key => Barcode.ToProductId(product.GetString(key)))
+                .FirstOrDefault(id => id is not null),
             Title: title,
             Brand: brand,
             Category: product.GetString("category"),
