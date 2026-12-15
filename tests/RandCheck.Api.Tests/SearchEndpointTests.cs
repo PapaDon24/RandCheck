@@ -21,8 +21,28 @@ public class SearchEndpointTests(WebApplicationFactory<Program> factory)
         new PackSize(2000m, SizeUnit.Millilitre), new Uri("https://www.makro.co.za/oil?pid=EDOH"),
         67.95m, true, new DateTimeOffset(2026, 12, 13, 1, 0, 0, TimeSpan.Zero));
 
+    private static readonly Offer GameOil = Oil with
+    {
+        Id = "game:1",
+        StoreId = "game",
+        StoreProductId = "1",
+        Title = "B-WELL CANOLA OIL 2L",
+        Brand = "B-WELL",
+        PriceZar = 64.99m,
+    };
+
+    private static readonly Offer GameRice = GameOil with
+    {
+        Id = "game:2",
+        StoreProductId = "2",
+        Title = "TASTIC RICE 2KG",
+        Brand = "TASTIC",
+        Size = new PackSize(2000m, SizeUnit.Gram),
+        PriceZar = 42.99m,
+    };
+
     private HttpClient Client() => factory
-        .WithWebHostBuilder(b => b.ConfigureServices(s => s.AddSingleton<IOfferCatalog>(new FakeCatalog(Oil))))
+        .WithWebHostBuilder(b => b.ConfigureServices(s => s.AddSingleton<IOfferCatalog>(new FakeCatalog(Oil, GameOil, GameRice))))
         .CreateClient();
 
     [Fact]
@@ -30,7 +50,7 @@ public class SearchEndpointTests(WebApplicationFactory<Program> factory)
     {
         using var client = Client();
 
-        var json = await client.GetFromJsonAsync<JsonElement>(new Uri("/api/search?q=canola", UriKind.Relative));
+        var json = await client.GetFromJsonAsync<JsonElement>(new Uri("/api/search?q=pure%20canola", UriKind.Relative));
 
         Assert.Equal(1, json.GetProperty("count").GetInt32());
         var first = json.GetProperty("results")[0];
@@ -46,7 +66,32 @@ public class SearchEndpointTests(WebApplicationFactory<Program> factory)
 
         var json = await client.GetFromJsonAsync<JsonElement>(new Uri("/api/stats", UriKind.Relative));
 
-        Assert.Equal(1, json.GetProperty("offers").GetInt32());
+        Assert.Equal(3, json.GetProperty("offers").GetInt32());
         Assert.Equal(1, json.GetProperty("stores").GetProperty("makro").GetProperty("offers").GetInt32());
+    }
+
+    [Fact]
+    public async Task Compare_puts_the_same_product_side_by_side()
+    {
+        using var client = Client();
+
+        var json = await client.GetFromJsonAsync<JsonElement>(new Uri("/api/compare?q=canola", UriKind.Relative));
+
+        var product = Assert.Single(json.GetProperty("products").EnumerateArray());
+        Assert.Equal("game", product.GetProperty("cheapestStore").GetString());
+        Assert.Equal(67.95m, product.GetProperty("offers").GetProperty("makro").GetProperty("priceZar").GetDecimal());
+        Assert.Equal(64.99m, product.GetProperty("offers").GetProperty("game").GetProperty("priceZar").GetDecimal());
+    }
+
+    [Fact]
+    public async Task Compare_leaves_a_store_empty_when_it_does_not_have_the_product()
+    {
+        using var client = Client();
+
+        var json = await client.GetFromJsonAsync<JsonElement>(new Uri("/api/compare?q=rice", UriKind.Relative));
+
+        var product = Assert.Single(json.GetProperty("products").EnumerateArray());
+        Assert.Equal(JsonValueKind.Null, product.GetProperty("offers").GetProperty("makro").ValueKind);
+        Assert.Equal("OneStore", product.GetProperty("matchedBy").GetString());
     }
 }

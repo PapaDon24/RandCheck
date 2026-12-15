@@ -1,0 +1,53 @@
+{
+ "availableForPickup": true,
+ "purchasable": true,
+ "isProductAddedToWishlist": false,
+ "code": "000000850032917002",
+ "numberOfReviews": 0,
+ "isBazaarVoiceRestricted": false,
+ "giveAway": false,
+ "ean": "6009702444536",
+ "tradingType": "00",
+ "price": {
+  "currencyIso": "ZAR",
+  "value": 19.99,
+  "priceType": "BUY",
+  "formattedValue": "R19.99"
+ },
+ "unitCode": "EA",
+ "preOrder": false,
+ "categories": [
+  {
+   "code": "FLAVOUR_SNACKS___BISCUITS_MINT",
+   "name": "Mint",
+   "url": "/Flavour/Mint/l/c/FLAVOUR_SNACKS___BISCUITS_MINT"
+  }
+ ],
+ "stock": {
+  "stockLevel": 0,
+  "isValueRounded": false
+ },
+ "brand": "BAKERS",
+ "isProductNotified": false,
+ "categoryL3": "Biscuits",
+ "categoryL2": "Snacks",
+ "categoryL1": "Groceries-Beverages",
+ "baseProduct": "000000000850032917",
+ "url": "/Groceries-Beverages/Snacks/Biscuits/p/000000850032917002",
+ "isReturnable": false,
+ "licenseFeeProduct": false,
+ "isStoreOnly": false,
+ "name": "BAKERS CHOC O BREAK MINT",
+ "priceRange": {
+  "maxPrice": {
+   "currencyIso": "ZAR",
+   "value": 19.99
+  },
+  "minPrice": {
+   "currencyIso": "ZAR",
+   "value": 19.99
+  }
+ },
+ "multidimensional": true,
+ "configurable": false
+}

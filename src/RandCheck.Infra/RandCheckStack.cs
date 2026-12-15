@@ -52,6 +52,11 @@ public sealed class RandCheckStack : Stack
                 new CategorySeed("makro", "https://www.makro.co.za/grocery/staples/pr?sid=73z,bpe", 5),
                 new CategorySeed("makro", "https://www.makro.co.za/grocery/packaged-food/pr?sid=73z,u0u", 5),
                 new CategorySeed("makro", "https://www.makro.co.za/grocery/snacks-beverages/pr?sid=73z,ujs", 5),
+
+                // Game: 20 products a page, so 5 pages = 100 products per category.
+                new CategorySeed("game", "https://www.game.co.za/Groceries-Beverages/Pantry/l/c/G2064", 5),
+                new CategorySeed("game", "https://www.game.co.za/Groceries-Beverages/Snacks/l/c/G2077", 5),
+                new CategorySeed("game", "https://www.game.co.za/Groceries-Beverages/Beverages/l/c/G2017", 5),
             ],
         });
 

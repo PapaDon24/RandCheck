@@ -24,7 +24,7 @@ public sealed class CollectorWorker(
         string html;
         try
         {
-            html = await fetcher.GetStringAsync(job.Url, cancellationToken).ConfigureAwait(false);
+            html = await fetcher.FetchAsync(adapter.RequestFor(job), cancellationToken).ConfigureAwait(false);
         }
         catch (DisallowedByRobotsException)
         {

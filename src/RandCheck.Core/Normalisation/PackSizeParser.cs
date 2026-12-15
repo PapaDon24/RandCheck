@@ -52,6 +52,14 @@ public static partial class PackSizeParser
             _ => (1m, SizeUnit.Each),
         };
 
+        // "Noodles 68g 12pk": the last match is only a count, so it multiplies an earlier weight or volume.
+        if (unit == SizeUnit.Each && !match.Groups["count"].Success && matches.Count > 1
+            && Parse(title[..match.Index]) is { Unit: not SizeUnit.Each } single)
+        {
+            var packs = amount * count;
+            return packs > 0 ? new PackSize(single.Quantity * packs, single.Unit) : null;
+        }
+
         var quantity = count * amount * factor;
         return quantity > 0 ? new PackSize(quantity, unit) : null;
     }
