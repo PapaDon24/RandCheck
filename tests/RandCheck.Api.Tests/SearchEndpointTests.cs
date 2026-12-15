@@ -1,5 +1,7 @@
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Amazon.DynamoDBv2;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using RandCheck.Core.Models;
@@ -14,6 +16,12 @@ public class SearchEndpointTests(WebApplicationFactory<Program> factory)
     {
         public Task<IReadOnlyList<Offer>> GetLatestAsync(CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<Offer>>(offers);
+    }
+
+    private sealed class FailingCatalog : IOfferCatalog
+    {
+        public Task<IReadOnlyList<Offer>> GetLatestAsync(CancellationToken cancellationToken = default) =>
+            throw new AmazonDynamoDBException("not allowed") { ErrorCode = "AccessDeniedException" };
     }
 
     private static readonly Offer Oil = new(
@@ -68,6 +76,20 @@ public class SearchEndpointTests(WebApplicationFactory<Program> factory)
 
         Assert.Equal(3, json.GetProperty("offers").GetInt32());
         Assert.Equal(1, json.GetProperty("stores").GetProperty("makro").GetProperty("offers").GetInt32());
+    }
+
+    [Fact]
+    public async Task Storage_failure_returns_500_with_the_aws_error_code_only()
+    {
+        using var client = factory
+            .WithWebHostBuilder(b => b.ConfigureServices(s => s.AddSingleton<IOfferCatalog>(new FailingCatalog())))
+            .CreateClient();
+
+        using var response = await client.GetAsync(new Uri("/api/stats", UriKind.Relative));
+        var json = await response.Content.ReadFromJsonAsync<JsonElement>();
+
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.Equal("AccessDeniedException", json.GetProperty("error").GetString());
     }
 
     [Fact]
