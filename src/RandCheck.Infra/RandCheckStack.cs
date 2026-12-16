@@ -34,6 +34,9 @@ public sealed class RandCheckStackProps : StackProps
 /// </summary>
 public sealed class RandCheckStack : Stack
 {
+    /// <summary>Stores not collected at night, because their bot protection refuses RandCheckBot.</summary>
+    private static readonly HashSet<string> PausedStores = new(StringComparer.Ordinal) { "makro", "game" };
+
     public RandCheckStack(Construct scope, string id, RandCheckStackProps props)
         : base(scope, id, props)
     {
@@ -47,8 +50,10 @@ public sealed class RandCheckStack : Stack
             CollectorDir = props.CollectorDir,
             IsProd = isProd,
             CollectNightly = props.CollectNightly,
-            Seeds =
-            [
+            // Stores whose bot protection refuses us are paused here until they allow RandCheckBot.
+            // 2026-12-16: Makro and Game (both Massmart, PerimeterX) started answering 412 "Are you a human?".
+            Seeds = new CategorySeed[]
+            {
                 new CategorySeed("makro", "https://www.makro.co.za/grocery/staples/pr?sid=73z,bpe", 5),
                 new CategorySeed("makro", "https://www.makro.co.za/grocery/packaged-food/pr?sid=73z,u0u", 5),
                 new CategorySeed("makro", "https://www.makro.co.za/grocery/snacks-beverages/pr?sid=73z,ujs", 5),
@@ -57,7 +62,7 @@ public sealed class RandCheckStack : Stack
                 new CategorySeed("game", "https://www.game.co.za/Groceries-Beverages/Pantry/l/c/G2064", 5),
                 new CategorySeed("game", "https://www.game.co.za/Groceries-Beverages/Snacks/l/c/G2077", 5),
                 new CategorySeed("game", "https://www.game.co.za/Groceries-Beverages/Beverages/l/c/G2017", 5),
-            ],
+            }.Where(seed => !PausedStores.Contains(seed.Store)).ToList(),
         });
 
         // ---- API ----

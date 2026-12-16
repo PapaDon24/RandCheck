@@ -109,4 +109,23 @@ public class CollectorWorkerTests
             return Task.FromResult(body);
         }
     }
+
+    [Fact]
+    public async Task A_blocked_page_is_skipped_without_retry_or_follow_ups()
+    {
+        var url = new Uri("https://www.makro.co.za/x/p/itm1?pid=X");
+        var worker = new CollectorWorker(new BlockingFetcher(), new MemoryStore(), [new MakroAdapter()]);
+
+        var result = await worker.RunAsync(new CollectJob("makro", url, CollectJobKind.Product));
+
+        Assert.False(result.Saved);
+        Assert.Empty(result.FollowUps);
+        Assert.StartsWith("BLOCKED", result.Note, StringComparison.Ordinal);
+    }
+
+    private sealed class BlockingFetcher : IPageFetcher
+    {
+        public Task<string> FetchAsync(PageRequest request, CancellationToken cancellationToken = default) =>
+            throw new BlockedByStoreException(request.Url, System.Net.HttpStatusCode.PreconditionFailed);
+    }
 }

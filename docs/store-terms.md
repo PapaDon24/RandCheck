@@ -7,8 +7,10 @@ Before writing an adapter for a store, read its robots.txt and its terms of use,
 | Checkers / Checkers Hyper | 2026-12-10 | Not reachable: bot protection refused the request | Not checked | Ask Shoprite Holdings for permission or a feed |
 | Pick n Pay | 2026-12-10 | Product pages allowed; search blocked; Crawl-delay 10 | Terms page did not load without JavaScript | Next candidate. Prices load by JavaScript |
 | Woolworths | 2026-12-10 | Product pages allowed; search, sorting and paging blocked | Not checked yet | |
-| Makro | 2026-12-10 | Yes (product and category pages allowed; account, checkout, offer-list and search suggestions blocked) | No clause against it found in the [terms of use](https://www.makro.co.za/pages/terms-of-use) | Adapter built. Prices from schema.org Product data. |
-| Game | 2026-12-15 | Yes: everything allowed for all bots (Google bots alone have search and cart blocked); Crawl-delay 1 | Terms page loads by JavaScript; not read yet | Adapter built. Uses the site's own public JSON API (category search and product details, zone G205), which includes the barcode. The site runs PerimeterX bot protection: if it starts refusing us, stop and ask Massmart. |
+| Makro | 2026-12-16 | **Blocked since 2026-12-16**: product pages redirect to an "Are you a human?" page (412). Collection paused. | | Ask Massmart for permission or a feed. Earlier check (2026-12-10) below. |
+| Makro (earlier) | 2026-12-10 | Yes (product and category pages allowed; account, checkout, offer-list and search suggestions blocked) | No clause against it found in the [terms of use](https://www.makro.co.za/pages/terms-of-use) | Adapter built. Prices from schema.org Product data. |
+| Game | 2026-12-16 | **Blocked since 2026-12-16**: the API answers 412 from PerimeterX bot protection. Collection paused. | | Ask Massmart for permission or a feed. Earlier check (2026-12-15) below. |
+| Game (earlier) | 2026-12-15 | Yes: everything allowed for all bots (Google bots alone have search and cart blocked); Crawl-delay 1 | Terms page loads by JavaScript; not read yet | Adapter built. Uses the site's own public JSON API (category search and product details, zone G205), which includes the barcode. The site runs PerimeterX bot protection: if it starts refusing us, stop and ask Massmart. |
 | Takealot | | | | |
 
 Collector rules: fetch at most one request every few seconds per store, at night. Send an honest user agent. Never log in or get around bot protection. Never collect personal information. Store only facts (name, size, price, stock, URL).
