@@ -66,4 +66,18 @@ public class PoliteFetcherTests
 
         await Assert.ThrowsAsync<DisallowedByRobotsException>(() => fetcher.GetStringAsync(new Uri("https://shop.example/p/1")));
     }
+
+    [Theory]
+    [InlineData(HttpStatusCode.Forbidden)]
+    [InlineData(HttpStatusCode.PreconditionFailed)]
+    [InlineData(HttpStatusCode.TooManyRequests)]
+    public async Task Bot_protection_refusals_raise_blocked(HttpStatusCode status)
+    {
+        using var handler = new FakeHandler(r => r.RequestUri!.AbsolutePath == "/robots.txt" ? Ok("User-agent: *\nAllow: /\n") : new HttpResponseMessage(status));
+        using var http = new HttpClient(handler);
+        using var fetcher = new PoliteFetcher(http, NoDelay);
+
+        var blocked = await Assert.ThrowsAsync<BlockedByStoreException>(() => fetcher.GetStringAsync(new Uri("https://shop.example/p/1")));
+        Assert.Equal(status, blocked.Status);
+    }
 }

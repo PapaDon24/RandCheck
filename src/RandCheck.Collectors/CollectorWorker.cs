@@ -30,6 +30,11 @@ public sealed class CollectorWorker(
         {
             return CollectResult.Skipped($"robots.txt does not allow {job.Url}.");
         }
+        catch (BlockedByStoreException blocked)
+        {
+            // Not retried and no follow-up jobs: a blocked store is paused until it allows us.
+            return CollectResult.Skipped($"BLOCKED: {blocked.Message}. Not retrying.");
+        }
 
         if (job.Kind == CollectJobKind.Listing)
         {

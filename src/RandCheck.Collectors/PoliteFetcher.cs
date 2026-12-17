@@ -23,6 +23,18 @@ public sealed class DisallowedByRobotsException(Uri url)
 }
 
 /// <summary>
+/// Thrown when the store's bot protection refuses us (403, 412 or 429). Such a request must not
+/// be retried: we stop and ask the store instead of getting around the block.
+/// </summary>
+public sealed class BlockedByStoreException(Uri url, HttpStatusCode status)
+    : Exception($"{url.Host} refused {url} with {(int)status} {status}")
+{
+    public Uri Url { get; } = url;
+
+    public HttpStatusCode Status { get; } = status;
+}
+
+/// <summary>
 /// Fetches pages politely: obeys each site's robots.txt, waits between requests to the same
 /// host, and identifies itself honestly. Never logs in and never retries around blocks.
 /// </summary>
@@ -56,6 +68,11 @@ public sealed class PoliteFetcher(HttpClient http, FetcherOptions options, TimeP
             await WaitForTurnAsync(url.Host, delay, cancellationToken).ConfigureAwait(false);
 
             using var response = await SendAsync(url, cancellationToken, request.JsonBody).ConfigureAwait(false);
+            if (response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.PreconditionFailed or HttpStatusCode.TooManyRequests)
+            {
+                throw new BlockedByStoreException(url, response.StatusCode);
+            }
+
             response.EnsureSuccessStatusCode();
             return await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         }
