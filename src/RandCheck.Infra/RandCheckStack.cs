@@ -62,6 +62,12 @@ public sealed class RandCheckStack : Stack
                 new CategorySeed("game", "https://www.game.co.za/Groceries-Beverages/Pantry/l/c/G2064", 5),
                 new CategorySeed("game", "https://www.game.co.za/Groceries-Beverages/Snacks/l/c/G2077", 5),
                 new CategorySeed("game", "https://www.game.co.za/Groceries-Beverages/Beverages/l/c/G2017", 5),
+
+                // Pick n Pay: robots.txt allows bots only 04:00-08:45 UTC, one page every 10 s.
+                // 50 products a page x 4 pages x 3 categories = 600 products, about 1 h 45 min.
+                new CategorySeed("pnp", "https://www.pnp.co.za/c/food-cupboard-423144840", 4, HourUtc: 4),
+                new CategorySeed("pnp", "https://www.pnp.co.za/c/chocolates-chips-and-snacks-423144840", 4, HourUtc: 4),
+                new CategorySeed("pnp", "https://www.pnp.co.za/c/beverages-423144840", 4, HourUtc: 4),
             }.Where(seed => !PausedStores.Contains(seed.Store)).ToList(),
         });
 

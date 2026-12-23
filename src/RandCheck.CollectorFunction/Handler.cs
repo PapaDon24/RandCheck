@@ -11,6 +11,7 @@ using Amazon.SQS.Model;
 using RandCheck.Collectors;
 using RandCheck.Collectors.Stores.Game;
 using RandCheck.Collectors.Stores.Makro;
+using RandCheck.Collectors.Stores.PickNPay;
 using RandCheck.Storage;
 
 [assembly: LambdaSerializer(typeof(DefaultLambdaJsonSerializer))]
@@ -41,7 +42,7 @@ public sealed class Handler : IDisposable
         _dynamo = new AmazonDynamoDBClient();
         var store = new DynamoOfferStore(_dynamo, Environment.GetEnvironmentVariable("TABLE_NAME")
             ?? throw new InvalidOperationException("TABLE_NAME is not set."));
-        _worker = new CollectorWorker(_fetcher, store, [new MakroAdapter(), new GameAdapter()]);
+        _worker = new CollectorWorker(_fetcher, store, [new MakroAdapter(), new GameAdapter(), new PickNPayAdapter()]);
         _sqs = new AmazonSQSClient();
         _queueUrl = Environment.GetEnvironmentVariable("QUEUE_URL")
             ?? throw new InvalidOperationException("QUEUE_URL is not set.");

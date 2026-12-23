@@ -6,10 +6,11 @@ using System.Text.Json;
 using RandCheck.Collectors;
 using RandCheck.Collectors.Stores.Game;
 using RandCheck.Collectors.Stores.Makro;
+using RandCheck.Collectors.Stores.PickNPay;
 
 if (args.Length < 2)
 {
-    Console.Error.WriteLine("Usage: <store> <category-url> [max-products]   stores: makro, game");
+    Console.Error.WriteLine("Usage: <store> <category-url> [max-products]   stores: makro, game, pnp");
     return 1;
 }
 
@@ -17,6 +18,7 @@ var adapter = args[0] switch
 {
     "makro" => (IStoreAdapter)new MakroAdapter(),
     "game" => new GameAdapter(),
+    "pnp" => new PickNPayAdapter(),
     _ => throw new ArgumentException($"Unknown store '{args[0]}'."),
 };
 var max = args.Length > 2 ? int.Parse(args[2], CultureInfo.InvariantCulture) : 5;

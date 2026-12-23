@@ -4,7 +4,11 @@ namespace RandCheck.Collectors;
 /// What to fetch for a page: a plain GET, or a POST with a JSON body for stores whose
 /// listings come from a JSON API (Game). <see cref="Url"/> is the address actually requested.
 /// </summary>
-public sealed record PageRequest(Uri Url, string? JsonBody = null);
+public sealed record PageRequest(Uri Url, string? JsonBody = null, string Accept = PageRequest.Html)
+{
+    public const string Html = "text/html,application/xhtml+xml";
+    public const string Json = "application/json";
+}
 
 /// <summary>Fetches a web page as text. <see cref="PoliteFetcher"/> is the real implementation.</summary>
 public interface IPageFetcher

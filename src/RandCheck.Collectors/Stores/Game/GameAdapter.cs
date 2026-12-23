@@ -41,12 +41,13 @@ public sealed partial class GameAdapter : IStoreAdapter
             var page = (job.Page - 1).ToString(CultureInfo.InvariantCulture);
             return new PageRequest(
                 new Uri($"{api}/category/{category.Groups["code"].Value}/search?fields=DEFAULT&currentPage={page}"),
-                "{\"query\":\"\"}");
+                "{\"query\":\"\"}",
+                PageRequest.Json);
         }
 
         if (job.Kind == CollectJobKind.Product && ProductCodePattern().Match(job.Url.AbsolutePath) is { Success: true } product)
         {
-            return new PageRequest(new Uri($"{api}/products/{product.Groups["code"].Value}?fields=FULL"));
+            return new PageRequest(new Uri($"{api}/products/{product.Groups["code"].Value}?fields=FULL"), Accept: PageRequest.Json);
         }
 
         return new PageRequest(job.Url);

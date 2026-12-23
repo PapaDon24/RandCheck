@@ -1,0 +1,75 @@
+{
+ "type": "productCategorySearchPageWsDTO",
+ "pagination": {
+  "currentPage": 0,
+  "pageSize": 20,
+  "sort": "relevance",
+  "totalPages": 2,
+  "totalResults": 31
+ },
+ "products": [
+  {
+   "code": "000000000000216550_EA",
+   "name": "Sunfoil Sunflower Oil 5L",
+   "url": "/All-Products/Food-Cupboard/Oil-%26-Vinegar/Sunflower-%26-Canola-Oil/sunfoil-sunflower-oil-5l/p/000000000000216550_EA",
+   "price": {
+    "average": false,
+    "currencyIso": "ZAR",
+    "formattedValue": "R219.99",
+    "oldPrice": 0,
+    "oldPriceFormattedValue": "R0.00",
+    "onlineOnlyPrice": false,
+    "priceDisplayType": "SELLING",
+    "priceType": "BUY",
+    "savings": 0,
+    "savingsFormattedValue": "R0.00",
+    "value": 219.99
+   },
+   "stock": {
+    "stockLevelStatus": "inStock"
+   }
+  },
+  {
+   "code": "000000000000247986_EA",
+   "name": "No Name Sunflower Oil 2L",
+   "url": "/All-Products/Food-Cupboard/Oil-%26-Vinegar/Sunflower-%26-Canola-Oil/no-name-sunflower-oil-2l/p/000000000000247986_EA",
+   "price": {
+    "average": false,
+    "currencyIso": "ZAR",
+    "formattedValue": "R89.99",
+    "oldPrice": 0,
+    "oldPriceFormattedValue": "R0.00",
+    "onlineOnlyPrice": false,
+    "priceDisplayType": "SELLING",
+    "priceType": "BUY",
+    "savings": 0,
+    "savingsFormattedValue": "R0.00",
+    "value": 89.99
+   },
+   "stock": {
+    "stockLevelStatus": "inStock"
+   }
+  },
+  {
+   "code": "000000000000139088_EA",
+   "name": "Sunfoil Canola Oil 2 Litre",
+   "url": "/All-Products/Food-Cupboard/Oil-%26-Vinegar/Sunflower-%26-Canola-Oil/sunfoil-canola-oil-2-litre/p/000000000000139088_EA",
+   "price": {
+    "average": false,
+    "currencyIso": "ZAR",
+    "formattedValue": "R67.99",
+    "oldPrice": 0,
+    "oldPriceFormattedValue": "R0.00",
+    "onlineOnlyPrice": false,
+    "priceDisplayType": "SELLING",
+    "priceType": "BUY",
+    "savings": 0,
+    "savingsFormattedValue": "R0.00",
+    "value": 67.99
+   },
+   "stock": {
+    "stockLevelStatus": "inStock"
+   }
+  }
+ ]
+}

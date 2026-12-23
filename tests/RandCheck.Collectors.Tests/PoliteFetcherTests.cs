@@ -80,4 +80,35 @@ public class PoliteFetcherTests
         var blocked = await Assert.ThrowsAsync<BlockedByStoreException>(() => fetcher.GetStringAsync(new Uri("https://shop.example/p/1")));
         Assert.Equal(status, blocked.Status);
     }
+
+    [Fact]
+    public async Task Refuses_to_fetch_outside_the_sites_visit_time()
+    {
+        using var handler = new FakeHandler(r => r.RequestUri!.AbsolutePath == "/robots.txt" ? Ok("User-agent: *\nVisit-time: 0400-0845\n") : Ok("page"));
+        using var http = new HttpClient(handler);
+        var evening = new FixedClock(new DateTimeOffset(2026, 12, 22, 19, 0, 0, TimeSpan.Zero));
+        using var fetcher = new PoliteFetcher(http, NoDelay, evening);
+
+        await Assert.ThrowsAsync<OutsideVisitTimeException>(() => fetcher.GetStringAsync(new Uri("https://shop.example/p/1")));
+        Assert.DoesNotContain(handler.Requests, r => r.RequestUri!.AbsolutePath == "/p/1");
+    }
+
+    [Fact]
+    public async Task Json_api_requests_ask_for_json()
+    {
+        using var handler = new FakeHandler(r => r.RequestUri!.AbsolutePath == "/robots.txt" ? Ok("User-agent: *\nAllow: /\n") : Ok("{}"));
+        using var http = new HttpClient(handler);
+        using var fetcher = new PoliteFetcher(http, NoDelay);
+
+        await fetcher.FetchAsync(new PageRequest(new Uri("https://shop.example/api/search"), "{}", PageRequest.Json));
+
+        var api = handler.Requests.Single(r => r.RequestUri!.AbsolutePath == "/api/search");
+        Assert.Equal(HttpMethod.Post, api.Method);
+        Assert.Equal("application/json", api.Headers.Accept.ToString());
+    }
+
+    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
 }

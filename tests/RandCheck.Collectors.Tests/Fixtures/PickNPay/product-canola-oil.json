@@ -1,0 +1,233 @@
+{
+ "code": "000000000000187236_EA",
+ "name": "B-Well Canola Oil 2l",
+ "brand": "B-WELL",
+ "price": {
+  "average": false,
+  "currencyIso": "ZAR",
+  "formattedValue": "R92.99",
+  "oldPrice": 0,
+  "oldPriceFormattedValue": "R0.00",
+  "onlineOnlyPrice": false,
+  "priceDisplayType": "SELLING",
+  "priceType": "BUY",
+  "savings": 0,
+  "savingsFormattedValue": "R0.00",
+  "value": 92.99
+ },
+ "stock": {
+  "stockLevel": 129,
+  "stockLevelStatus": "inStock"
+ },
+ "inStockIndicator": true,
+ "categories": [
+  {
+   "name": "All Products",
+   "code": "pnpbase"
+  },
+  {
+   "name": "Food Cupboard",
+   "code": "food-cupboard-423144840"
+  },
+  {
+   "name": "Oil & Vinegar",
+   "code": "oil-and-vinegar-487551153"
+  },
+  {
+   "name": "Sunflower & Canola Oil",
+   "code": "sunflower-and-canola-oil191929320"
+  }
+ ],
+ "productDetailsDisplayInfoResponse": {
+  "productDetailDisplayInfos": [
+   {
+    "displayInfoFields": [
+     {
+      "displayType": "VALUE",
+      "name": "Description",
+      "values": [
+       {
+        "type": "string",
+        "value": "B-Well Canola Oil is a cholesterol-free cooking oil high in omega-3 fatty acids. Its light flavour and versatility make it ideal for sautéing, baking, dressings and marinades."
+       }
+      ]
+     },
+     {
+      "displayType": "VALUE",
+      "name": "SKU",
+      "values": [
+       {
+        "type": "string",
+        "value": "000000000000187236_EA"
+       }
+      ]
+     },
+     {
+      "displayType": "BULLETED_LIST",
+      "name": "Features",
+      "values": [
+       {
+        "type": "string",
+        "value": "GMO-free"
+       },
+       {
+        "type": "string",
+        "value": "Very high in omega 3"
+       },
+       {
+        "type": "string",
+        "value": "Naturally cholesterol free"
+       },
+       {
+        "type": "string",
+        "value": "Low in saturated fat"
+       }
+      ]
+     },
+     {
+      "displayType": "VALUE",
+      "name": "Barcode",
+      "values": [
+       {
+        "type": "string",
+        "value": "6009644140060"
+       }
+      ]
+     },
+     {
+      "displayType": "VALUE",
+      "name": "Storage",
+      "values": [
+       {
+        "type": "string",
+        "value": "Always store in a cool, dry place away from direct sunlight."
+       }
+      ]
+     },
+     {
+      "displayType": "COMMA_SEPARATED_LIST",
+      "name": "Ingredients",
+      "values": [
+       {
+        "type": "string",
+        "value": "Vegetable Oil (Canola Seed)"
+       }
+      ]
+     },
+     {
+      "displayType": "COMMA_SEPARATED_LIST",
+      "name": "Certifications",
+      "values": [
+       {
+        "type": "string",
+        "value": "Kosher"
+       },
+       {
+        "type": "string",
+        "value": "Halaal"
+       }
+      ]
+     }
+    ],
+    "name": "Product Info"
+   },
+   {
+    "displayInfoFields": [
+     {
+      "columns": [
+       {
+        "field": "label",
+        "name": ""
+       },
+       {
+        "field": "per100g",
+        "name": "Per 100 g"
+       },
+       {
+        "field": "perServing",
+        "name": "Per serving (10ml)"
+       }
+      ],
+      "displayType": "TABLE",
+      "name": "Nutritional Info",
+      "rows": [
+       {
+        "label": "Energy",
+        "per100g": "3319 kJ",
+        "perServing": "332 kJ"
+       },
+       {
+        "label": "Protein",
+        "per100g": "<0.5 g",
+        "perServing": "<0.1 g"
+       },
+       {
+        "childRows": [
+         {
+          "label": "of which total sugar",
+          "per100g": "<1.0 g",
+          "perServing": "<0.1 g"
+         }
+        ],
+        "label": "Carbohydrate",
+        "per100g": "<2 g",
+        "perServing": "<1 g"
+       },
+       {
+        "childRows": [
+         {
+          "label": "of which saturated fat",
+          "per100g": "7.0 g",
+          "perServing": "0.7 g"
+         },
+         {
+          "label": "monounsaturated fat",
+          "per100g": "56.5 g",
+          "perServing": "5.7 g"
+         },
+         {
+          "label": "polyunsaturated fat",
+          "per100g": "26.2 g",
+          "perServing": "2.6 g"
+         },
+         {
+          "label": "trans fat",
+          "per100g": "0.0 g",
+          "perServing": "0.0 g"
+         },
+         {
+          "label": "of which omega 3 fatty acids",
+          "per100g": "9331 g",
+          "perServing": "933 g"
+         }
+        ],
+        "label": "Total Fat",
+        "per100g": "89.7 g",
+        "perServing": "9.0 g"
+       },
+       {
+        "label": "Cholesterol",
+        "per100g": "<3 g",
+        "perServing": "<1 g"
+       },
+       {
+        "label": "Dietary Fibre",
+        "per100g": "<1.0 g",
+        "perServing": "<0.1 g"
+       },
+       {
+        "label": "Total Sodium",
+        "per100g": "<1 mg",
+        "perServing": "<1 mg"
+       }
+      ]
+     }
+    ],
+    "name": "Nutritional Info"
+   }
+  ]
+ },
+ "url": "/pnp-spa/products/000000000000187236_EA",
+ "baseProduct": "000000000000187236",
+ "defaultUnitOfMeasure": "EA"
+}
