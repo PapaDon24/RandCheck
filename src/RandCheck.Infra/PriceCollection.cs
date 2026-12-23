@@ -10,8 +10,11 @@ using Constructs;
 
 namespace RandCheck.Infra;
 
-/// <summary>A category the nightly run starts from, and how many listing pages to follow.</summary>
-public sealed record CategorySeed(string Store, string Url, int MaxPages);
+/// <summary>
+/// A category the nightly run starts from, how many listing pages to follow, and the UTC hour to
+/// start (some stores only allow bots at certain hours: Pick n Pay's robots.txt says 04:00-08:45 UTC).
+/// </summary>
+public sealed record CategorySeed(string Store, string Url, int MaxPages, int HourUtc = 0);
 
 public sealed class PriceCollectionProps
 {
@@ -112,18 +115,18 @@ public sealed class PriceCollection : Construct
             // An EventBridge rule takes at most 5 targets, so each store gets its own rule(s).
             // The first keeps the original id so the existing rule is not replaced.
             var chunks = props.Seeds
-                .GroupBy(seed => seed.Store)
-                .SelectMany(store => store.Chunk(5).Select((seeds, i) => (Store: store.Key, Index: i, Seeds: seeds)))
+                .GroupBy(seed => (seed.Store, seed.HourUtc))
+                .SelectMany(store => store.Chunk(5).Select((seeds, i) => (store.Key.Store, store.Key.HourUtc, Index: i, Seeds: seeds)))
                 .ToList();
 
             for (var c = 0; c < chunks.Count; c++)
             {
-                var (store, index, seeds) = chunks[c];
+                var (store, hourUtc, index, seeds) = chunks[c];
                 var ruleId = c == 0 ? "Nightly" : $"Nightly-{store}-{index + 1}";
                 var nightly = new Rule(this, ruleId, new RuleProps
                 {
-                    // 00:00 UTC = 02:00 in South Africa.
-                    Schedule = Schedule.Cron(new CronOptions { Minute = "0", Hour = "0" }),
+                    // HourUtc 0 = 02:00 in South Africa.
+                    Schedule = Schedule.Cron(new CronOptions { Minute = "0", Hour = hourUtc.ToString(System.Globalization.CultureInfo.InvariantCulture) }),
                     Description = $"Queues {store}'s starting category pages for the nightly price collection.",
                 });
 

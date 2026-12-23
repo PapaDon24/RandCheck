@@ -56,4 +56,21 @@ public class RobotsTxtTests
         Assert.False(robots.IsAllowed(U("/files/menu.pdf")));
         Assert.True(robots.IsAllowed(U("/files/menu.pdf?v=2")));
     }
+
+    [Theory]
+    [InlineData(3, 59, false)]
+    [InlineData(4, 0, true)]
+    [InlineData(8, 44, true)]
+    [InlineData(8, 45, false)]
+    [InlineData(20, 0, false)]
+    public void Visit_time_limits_the_hours_bots_may_fetch(int hour, int minute, bool allowed)
+    {
+        var robots = RobotsTxt.Parse("User-agent: *\nDisallow: */cart\nCrawl-delay: 10\nVisit-time: 0400-0845 # UTC\n", "RandCheckBot");
+
+        Assert.Equal(allowed, robots.IsVisitTime(new DateTimeOffset(2026, 12, 23, hour, minute, 0, TimeSpan.Zero)));
+    }
+
+    [Fact]
+    public void Without_visit_time_any_hour_is_fine() =>
+        Assert.True(RobotsTxt.Parse("User-agent: *\nAllow: /\n", "RandCheckBot").IsVisitTime(DateTimeOffset.UnixEpoch));
 }

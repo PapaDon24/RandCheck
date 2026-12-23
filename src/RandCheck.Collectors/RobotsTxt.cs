@@ -12,10 +12,11 @@ public sealed class RobotsTxt
 {
     private readonly List<(string Pattern, bool Allow, Regex Regex)> _rules;
 
-    private RobotsTxt(List<(string Pattern, bool Allow, Regex Regex)> rules, TimeSpan? crawlDelay)
+    private RobotsTxt(List<(string Pattern, bool Allow, Regex Regex)> rules, TimeSpan? crawlDelay, (TimeOnly From, TimeOnly To)? visitTime = null)
     {
         _rules = rules;
         CrawlDelay = crawlDelay;
+        VisitTime = visitTime;
     }
 
     /// <summary>A robots.txt that allows everything, used when a site has none.</summary>
@@ -23,6 +24,26 @@ public sealed class RobotsTxt
 
     /// <summary>The Crawl-delay the site asks of this user agent, if any.</summary>
     public TimeSpan? CrawlDelay { get; }
+
+    /// <summary>
+    /// The UTC hours the site allows bots, from the non-standard "Visit-time: 0400-0845" line, if any.
+    /// Pick n Pay uses it. Outside these hours nothing may be fetched.
+    /// </summary>
+    public (TimeOnly From, TimeOnly To)? VisitTime { get; }
+
+    /// <summary>Whether the time (converted to UTC) falls inside <see cref="VisitTime"/>; always true without one.</summary>
+    public bool IsVisitTime(DateTimeOffset now)
+    {
+        if (VisitTime is not { } window)
+        {
+            return true;
+        }
+
+        var time = TimeOnly.FromTimeSpan(now.UtcDateTime.TimeOfDay);
+        return window.From <= window.To
+            ? time >= window.From && time < window.To
+            : time >= window.From || time < window.To; // a window that runs past midnight
+    }
 
     /// <summary>Parses robots.txt text for the given user agent product token, for example "RandCheckBot".</summary>
     public static RobotsTxt Parse(string text, string userAgentToken)
@@ -69,6 +90,10 @@ public sealed class RobotsTxt
             {
                 current.Rules.Add((value, key == "ALLOW"));
             }
+            else if (key == "VISIT-TIME" && ParseVisitTime(value) is { } window)
+            {
+                current.VisitTime = window;
+            }
             else if (key == "CRAWL-DELAY"
                 && double.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var seconds))
             {
@@ -88,8 +113,20 @@ public sealed class RobotsTxt
             .Select(r => (r.Pattern, r.Allow, ToRegex(r.Pattern)))
             .ToList();
         var delay = matching.Select(g => g.Delay).FirstOrDefault(d => d.HasValue);
+        var visitTime = matching.Select(g => g.VisitTime).FirstOrDefault(v => v.HasValue);
 
-        return new RobotsTxt(rules, delay is { } d ? TimeSpan.FromSeconds(d) : null);
+        return new RobotsTxt(rules, delay is { } d ? TimeSpan.FromSeconds(d) : null, visitTime);
+    }
+
+    // "0400-0845" or "04:00-08:45", in UTC.
+    private static (TimeOnly, TimeOnly)? ParseVisitTime(string value)
+    {
+        var parts = value.Replace(":", string.Empty, StringComparison.Ordinal).Split('-', StringSplitOptions.TrimEntries);
+        return parts.Length == 2
+            && TimeOnly.TryParseExact(parts[0], "HHmm", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var from)
+            && TimeOnly.TryParseExact(parts[1], "HHmm", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var to)
+                ? (from, to)
+                : null;
     }
 
     /// <summary>Whether the path and query of the URL may be fetched.</summary>
@@ -133,5 +170,7 @@ public sealed class RobotsTxt
         public List<(string Pattern, bool Allow)> Rules { get; } = [];
 
         public double? Delay { get; set; }
+
+        public (TimeOnly From, TimeOnly To)? VisitTime { get; set; }
     }
 }

@@ -30,6 +30,11 @@ public sealed class CollectorWorker(
         {
             return CollectResult.Skipped($"robots.txt does not allow {job.Url}.");
         }
+        catch (OutsideVisitTimeException)
+        {
+            // The rest of tonight's pages for this store are dropped; tomorrow's run starts again.
+            return CollectResult.Skipped($"Outside the store's allowed visit hours: {job.Url}.");
+        }
         catch (BlockedByStoreException blocked)
         {
             // Not retried and no follow-up jobs: a blocked store is paused until it allows us.
